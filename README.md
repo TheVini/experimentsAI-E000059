@@ -16,7 +16,8 @@ This repository is one experiment of the [experimentsAI](https://github.com/TheV
 | Fields that may benefit | agent memory files, context engineering, LLM evaluation |
 | Relevance at conclusion | 2.45N 2 · E 3 · R 3 · T 1.25 · A 2.5 · C 2.5 |
 | Relevance at last commit | 2.45N 2 · E 3 · R 3 · T 1.25 · A 2.5 · C 2.5 |
-| DOI (Zenodo) | pending |
+| DOI (Zenodo) | [10.5281/zenodo.25754042](https://doi.org/10.5281/zenodo.25754042) (all versions); v1.0.0: [10.5281/zenodo.25754043](https://doi.org/10.5281/zenodo.25754043) |
+| Hugging Face dataset | [Vigomba/experimentsAI-E000059](https://huggingface.co/datasets/Vigomba/experimentsAI-E000059) |
 <!-- END:index-row -->
 
 Author: Vinicius Gomes de Barros ([ORCID 0009-0008-5124-9603](https://orcid.org/0009-0008-5124-9603), [LinkedIn](https://www.linkedin.com/in/vinicius-g-9364885a/)).
