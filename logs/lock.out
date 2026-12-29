@@ -1,0 +1,5 @@
+Using CPython 3.12.16
+Resolved 220 packages in 1.88s
+Added iniconfig v2.3.1
+Added pluggy v1.7.0
+Added pytest v9.2.0

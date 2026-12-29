@@ -1,0 +1,21 @@
+{
+  "title": "E000059: Tool-output truncation on real tool logs with two local models: does keeping error lines or question keywords still beat head-and-tail?",
+  "upload_type": "dataset",
+  "description": "Agents often shorten long tool output before showing it to the model. This experiment tests whether keeping error lines or question keywords still beats keeping the head and tail when the logs are real and the model is not the one used before. 160 logs were produced by running pytest, ninja with zig cc, a numpy training loop and a Python HTTP server with an injected fault at four positions, and two local models (Qwen2.5-7B-Instruct-AWQ and Phi-4-mini-instruct) answered one question about the fault from 500, 1000 or 2000 tokens. At 1000 tokens the head and tail gave 25.0% (Qwen) and 30.6% (Phi), error lines 88.1% and 81.2%, question keywords 99.4% and 99.4%; all four pre-registered comparisons held (Holm p below 1e-24). Error lines failed on training logs and head and tail did well on pytest logs, whose summary repeats the failure. Code in this record is released under the MIT License; text and results under CC BY 4.0.",
+  "creators": [
+    {
+      "name": "Gomes de Barros, Vinicius",
+      "orcid": "0009-0008-5124-9603"
+    }
+  ],
+  "keywords": [
+    "tool output",
+    "truncation",
+    "real logs",
+    "Phi-4-mini",
+    "Qwen2.5"
+  ],
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-29"
+}

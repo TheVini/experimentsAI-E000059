@@ -1,0 +1,166 @@
+id: E000059
+title: 'Tool-output truncation on real tool logs with two local models: does keeping error lines or question keywords still
+  beat head-and-tail?'
+slug: real-logs-second-model
+status: concluded
+derived_from: E000022
+techniques:
+- tool-output truncation strategies (head, tail, head+tail, error lines, question keywords)
+- real tool output captured from pytest, ninja with zig cc, a numpy training loop and a Python HTTP server
+- 'two local models: Qwen2.5-7B-Instruct-AWQ and Phi-4-mini-instruct'
+- unit-tolerant answer scoring fixed before the run
+- exact McNemar test with Holm correction
+references:
+- title: 'LogDx-CI: Benchmarking Log Reduction Tools for LLM Root-Cause Diagnosis (arXiv:2605.28876), found in the 2026-12-29
+    searches'
+  url: https://arxiv.org/abs/2605.28876
+  reason: real GitHub Actions failures; log reduction before LLM diagnosis; a tail-200 fallback
+- title: 'The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management
+    (arXiv:2508.21433), found in the 2026-12-29 searches'
+  url: https://arxiv.org/abs/2508.21433
+  reason: observation masking across model families; not a per-output truncation comparison
+- title: 'LogSieve: Task-Aware CI Log Reduction for Sustainable LLM-Based Analysis (arXiv:2601.20148), found in the 2026-12-29
+    searches'
+  url: https://arxiv.org/abs/2601.20148
+  reason: task-aware CI log reduction
+- title: E000022 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000022
+  reason: 'parent: synthetic logs, one model, a scoring-rule defect'
+fields:
+- agent memory files
+- context engineering
+- LLM evaluation
+hypothesis:
+  h1: On real tool logs (160 logs of four kinds, captured from real pytest, ninja with zig cc, a numpy training loop and a
+    Python HTTP server runs, with a fault injected at 4 positions; 10 seeds), at a 1000-token budget, for each of two local
+    models (Qwen2.5-7B-Instruct-AWQ and Phi-4-mini-instruct, greedy decoding), keeping the error-context lines (`errors`)
+    and keeping the lines that share words with the question (`grep_q`) each answer more questions correctly than keeping
+    both ends (`head_tail`), by at least 20 percentage points (exact McNemar test on paired logs, Holm over the 4 comparisons,
+    alpha 0.05), with an answer scored correct when it contains every fact of the key line (unit-tolerant rule).
+  h0: At least one of the four comparisons is not significant or its difference is below 20 pp.
+  preregistered_on: '2026-12-29'
+  preregistered_commit: 1bba7b13
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- tool output
+- truncation
+- real logs
+- Phi-4-mini
+- Qwen2.5
+pros:
+- Real tool output (pytest, ninja with zig cc, a numpy training loop, an HTTP server) instead of synthetic text, and a second
+  model, which removes the two main limits of E000022
+- Pre-registered confirmatory family of four with exact McNemar, Holm and a +20 pp threshold; effects far above the threshold
+  in both models
+- Per-kind breakdown shows where the cheap strategies fail (training logs, where the key line is not an error line)
+cons:
+- Logs come from small generated projects with injected faults, not from public CI runs
+- One question per log and one fact type per kind; the question keywords strategy uses the question itself, which a real agent
+  may not have
+- The 7 680-token window makes the full-log ceiling weak (overflow counted wrong)
+- Two small models only; a stronger model may read long logs better
+potential_benefits: 'Practical: when an agent shows a tool output to a small local model, passing the lines that match the
+  error patterns or the question keywords within 500 to 1000 tokens kept 81 to 99% of the answers in both models, against
+  23 to 31% for the head and tail of the same size; for training logs the line with the first nan needs its own pattern'
+conclusion: 'H1 is supported: all four confirmatory comparisons passed. On 160 real tool logs (pytest, ninja with zig cc,
+  a numpy training loop, a Python HTTP server; 40 each) and a question that needs one line of the log, keeping error lines
+  or question keywords beat keeping the head and tail at 1000 tokens by far in both models. Qwen2.5-7B-Instruct-AWQ: head_tail
+  25.0%, errors 88.1% (+63.1 pp, only-errors 102 vs only-head_tail 1, Holm p 4.1e-29), grep_q 99.4% (+74.4 pp, 120 vs 1, Holm
+  p 3.7e-34). Phi-4-mini-instruct: head_tail 30.6%, errors 81.2% (+50.6 pp, 81 vs 0, Holm p 8.3e-25), grep_q 99.4% (+68.8
+  pp, 110 vs 0, Holm p 4.6e-33). The gain was not uniform: the errors strategy kept only 25 to 60% of the answers on training
+  logs (the first nan is not an error line), and on pytest logs tail and head_tail already reached 82 to 100% because pytest
+  repeats the failure in its summary at the end. The full log is a weak ceiling because it exceeded the 7 680-token window
+  in 116 of 160 logs for Qwen and 75 of 160 for Phi (counted wrong). Limits: four kinds of logs generated by running real
+  tools on small generated projects with injected faults, one question per log, two 4-bit or small models, a window of 7 680
+  tokens, no public CI logs.'
+abstract: Agents often shorten long tool output before showing it to the model. This experiment tests whether keeping error
+  lines or question keywords still beats keeping the head and tail when the logs are real and the model is not the one used
+  before. 160 logs were produced by running pytest, ninja with zig cc, a numpy training loop and a Python HTTP server with
+  an injected fault at four positions, and two local models (Qwen2.5-7B-Instruct-AWQ and Phi-4-mini-instruct) answered one
+  question about the fault from 500, 1000 or 2000 tokens. At 1000 tokens the head and tail gave 25.0% (Qwen) and 30.6% (Phi),
+  error lines 88.1% and 81.2%, question keywords 99.4% and 99.4%; all four pre-registered comparisons held (Holm p below 1e-24).
+  Error lines failed on training logs and head and tail did well on pytest logs, whose summary repeats the failure.
+concluded_on: '2026-12-29'
+findings:
+- id: F-273
+  kind: positive
+  statement: 'On 160 real tool logs and two local models, keeping error lines or question keywords at 1000 tokens beat keeping
+    the head and tail by +63.1 and +74.4 pp (Qwen2.5-7B-Instruct-AWQ: 88.1% and 99.4% against 25.0%) and by +50.6 and +68.8
+    pp (Phi-4-mini-instruct: 81.2% and 99.4% against 30.6%), Holm p below 1e-24 in all four comparisons; H1 supported.'
+- id: F-274
+  kind: exploratory
+  statement: 'The error-line strategy is weak where the key line is not an error line (training logs, first nan: 60% Qwen,
+    25% Phi at 1000 tokens) and head_tail is strong on pytest logs (72% Qwen, 98% Phi) because pytest repeats the failure
+    in its final summary; the full log exceeded the 7 680-token window in 116 of 160 logs for Qwen and 75 of 160 for Phi.'
+ers:
+  conclusion:
+    date: '2026-12-29'
+    N: 2.0
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 2.5
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-29 searches (snippet-level) found real CI-log reduction benchmarks (LogDx-CI, LogSieve) and a study
+        of observation masking against summarization; none compares head and tail with error-line extraction and question
+        keywords on real tool logs across two small local models at fixed token budgets; the idea of log reduction is established
+        and this is a replication with a second model on real tool output: 2.0.'
+      E: 'Pre-registered confirmatory family of four with exact McNemar, Holm and a +20 pp threshold, 160 paired logs and
+        two models; all four comparisons confirmed with effects of +50 to +74 pp, and the equivalence of the scoring rule
+        was fixed before the run; logs come from generated projects with injected faults and one question each, so the confirmed
+        result covers these four kinds only: 3.0.'
+      R: 'Pinned uv.lock, committed log generators, code and configs, seeds fixed, one script that regenerates the logs and
+        runs both models, plan pushed before the final run (commit 1bba7b13); the real tools make log text depend on tool
+        versions, the full logs are stored in results/reallogs.json, vLLM batching can change greedy answers slightly; 01:36:25
+        of summed run time (smoke tests included); no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test on logs from four real tools run on generated projects with two local models; not integrated
+        in an agent.'
+      A: 'Directly usable as a rule for shortening tool output before a small local model reads it (keep error-pattern or
+        question-keyword lines within 500 to 1000 tokens), with the practical limit that error patterns miss training-loop
+        faults and the keyword strategy needs the question: 2.5.'
+      C: 'Context management and log reduction for agents is an active 2026 topic (the references came from the two searches):
+        2.5.'
+    search_queries:
+    - tool output truncation coding agents real CI logs observation masking error-line extraction head tail evaluation multiple
+      models
+    - log compression for LLM agents terminal output pytest build log relevant line retrieval benchmark Phi-4-mini Qwen2.5
+  last_commit:
+    date: '2026-12-29'
+    N: 2.0
+    E: 3.0
+    R: 3.0
+    trl: 3
+    A: 2.5
+    C: 2.5
+    justification:
+      N: 'The two 2026-12-29 searches (snippet-level) found real CI-log reduction benchmarks (LogDx-CI, LogSieve) and a study
+        of observation masking against summarization; none compares head and tail with error-line extraction and question
+        keywords on real tool logs across two small local models at fixed token budgets; the idea of log reduction is established
+        and this is a replication with a second model on real tool output: 2.0.'
+      E: 'Pre-registered confirmatory family of four with exact McNemar, Holm and a +20 pp threshold, 160 paired logs and
+        two models; all four comparisons confirmed with effects of +50 to +74 pp, and the equivalence of the scoring rule
+        was fixed before the run; logs come from generated projects with injected faults and one question each, so the confirmed
+        result covers these four kinds only: 3.0.'
+      R: 'Pinned uv.lock, committed log generators, code and configs, seeds fixed, one script that regenerates the logs and
+        runs both models, plan pushed before the final run (commit 1bba7b13); the real tools make log text depend on tool
+        versions, the full logs are stored in results/reallogs.json, vLLM batching can change greedy answers slightly; 01:36:25
+        of summed run time (smoke tests included); no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test on logs from four real tools run on generated projects with two local models; not integrated
+        in an agent.'
+      A: 'Directly usable as a rule for shortening tool output before a small local model reads it (keep error-pattern or
+        question-keyword lines within 500 to 1000 tokens), with the practical limit that error patterns miss training-loop
+        faults and the keyword strategy needs the question: 2.5.'
+      C: 'Context management and log reduction for agents is an active 2026 topic (the references came from the two searches):
+        2.5.'
+    search_queries:
+    - tool output truncation coding agents real CI logs observation masking error-line extraction head tail evaluation multiple
+      models
+    - log compression for LLM agents terminal output pytest build log relevant line retrieval benchmark Phi-4-mini Qwen2.5

@@ -1,0 +1,4 @@
+start 10:43Z
+final_qwen exit=0 secs=1901
+final_phi exit=0 secs=4198
+analyze exit=0 secs=4208
